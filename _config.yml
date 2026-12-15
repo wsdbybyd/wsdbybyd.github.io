@@ -1,0 +1,24 @@
+title: Mingkang Lu | 鲁铭康
+author: Mingkang Lu
+description: Mingkang Lu, undergraduate at Xidian University working on satellite networks, federated learning and AI agents.
+language: zh-CN
+timezone: Asia/Shanghai
+url: https://wsdbybyd.github.io
+permalink: :year/:month/:day/:title/
+post_asset_folder: true
+syntax_highlighter: highlight.js
+highlight:
+  line_number: false
+  auto_detect: false
+  wrap: false
+  hljs: true
+pandoc:
+  timeout: 15000
+  args: ['--mathml', '--wrap=none']
+index_generator:
+  path: blog/
+  per_page: 0
+  order_by: -date
+  layout: [blog]
+per_page: 10
+theme: orbit

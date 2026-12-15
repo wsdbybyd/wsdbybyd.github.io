@@ -1,0 +1,6 @@
+<a href="/blog/">← Blog</a><h1><%= page.category || page.tag || page.year || 'Archives' %></h1>
+<% if (page.legacy==='categories/') { %><%- list_categories({style:'none',separator:' · '}) %><% } %>
+<% if (page.legacy==='tags/') { %><%- list_tags({style:'none',separator:' · '}) %><% } %>
+<%- partial('list',{items:page.posts.toArray()}) %>
+<div class="pagination"><% if(page.prev){ %><a href="<%= url_for(page.prev_link) %>">← 上一页</a><% } if(page.next){ %><a href="<%= url_for(page.next_link) %>">下一页 →</a><% } %></div>
+

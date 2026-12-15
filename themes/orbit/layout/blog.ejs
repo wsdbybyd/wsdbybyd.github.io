@@ -1,0 +1,7 @@
+<% const current = !!page.essayList, all = site.posts.sort('-date').toArray(), essays = all.filter(essay); %>
+<h1>Blog</h1>
+<div class="tabs"><a href="/blog/" <%- !current ? 'aria-current="page"' : '' %>>Tech Blog <small><%= all.length-essays.length %></small></a>
+<a href="/blog/essay/" <%- current ? 'aria-current="page"' : '' %>>Essay <small><%= essays.length %></small></a></div>
+<div class="filters"><input type="search" aria-label="搜索文章标题或分类" placeholder="搜索文章标题或分类…">
+<% if(!current){ %><select aria-label="选择分类"><option value="">全部分类</option><% site.categories.forEach(c=>{if(all.some(p=>!essay(p)&&p.categories.toArray().some(pc=>pc.name===c.name))){ %><option><%= c.name %></option><% }}) %></select><% } %></div>
+<%- partial('list',{items:all.filter(p=>essay(p)===current)}) %><p id="empty" hidden>没有匹配的文章，请换个关键词。</p>

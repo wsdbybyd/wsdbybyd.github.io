@@ -1,0 +1,34 @@
+<%
+const zh = page.zh, home = page.home, base = zh ? '/zh/' : '/';
+const nav = [['news','News','动态'],['experience','Experience','经历'],['research','Research','研究'],['projects','Projects','项目'],['awards','Awards','荣誉'],['blog','Blog','博客']];
+const name = home ? 'Mingkang Lu 鲁铭康 | Xidian University' : (page.title || (page.essayList ? 'Essay' : page.__index ? 'Tech Blog' : 'Blog'))+' · Mingkang Lu';
+%><!doctype html>
+<html lang="<%= zh || !home ? 'zh-CN' : 'en' %>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= name %></title>
+<meta name="description" content="<%= zh ? '鲁铭康，西安电子科技大学通信工程学院本科生，研究兴趣包括低轨卫星网络、联邦学习和智能体。' : home ? config.description : name %>">
+<link rel="canonical" href="<%= config.url+url_for(page.path).replace(/index[.]html$/, '') %>">
+<% if(home){ %><link rel="alternate" hreflang="zh-CN" href="<%= config.url %>/zh/"><link rel="alternate" hreflang="en" href="<%= config.url %>/"><% } %>
+<link rel="icon" href="/assets/mark.svg">
+<link rel="preload" as="font" type="font/woff2" href="/assets/outfit.woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script defer src="/assets/site.js"></script>
+</head>
+<body class="<%= home ? 'home' : 'reading' %>">
+<div class="sky" aria-hidden="true"><div class="satellite"></div><div class="station"></div></div>
+<header><div class="bar">
+<a class="brand" href="<%= base %>">Mingkang LU <span>/ <%= zh ? '个人主页' : 'Homepage' %></span></a>
+<nav id="navigation"><% nav.forEach(([id,en,cn])=>{ %>
+<a href="<%= home ? '#'+id : id==='blog' ? '/blog/' : '/#'+id %>" <% if(!home && id==='blog'){ %>aria-current="page"<% } %>><%= zh ? cn : en %></a>
+<% }) %><a href="/assets/Mingkang-Lu-CV.pdf" target="_blank" rel="noopener">CV <span class="arrow">↗</span></a></nav>
+<div class="actions">
+<% if(home){ %><a class="language" href="<%= zh ? '/' : '/zh/' %>" lang="<%= zh ? 'en' : 'zh-CN' %>"><%= zh ? 'EN' : '中文' %></a><% } %>
+<button class="mode" aria-label="<%= zh ? '切换深色模式' : 'Toggle dark mode' %>" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 14A9.5 9.5 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/></svg></button>
+<button class="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
+</div></header>
+<main><%- body %></main>
+<footer><span>© <%= new Date().getFullYear() %> Mingkang Lu</span><a href="https://github.com/wsdbybyd/wsdbybyd.github.io/tree/source">Source</a><a href="#top"><%= zh ? '回到顶部' : 'Back to top' %> ↑</a></footer>
+</body></html>
+

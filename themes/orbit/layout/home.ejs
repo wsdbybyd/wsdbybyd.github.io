@@ -1,0 +1,54 @@
+<% const t=(en,cn)=>page.zh?cn:en, data=site.data.profile, posts=site.posts.sort('-date').toArray(); %>
+<section class="hero">
+<div class="intro">
+<h1>Mingkang LU <span lang="zh-CN">鲁铭康</span></h1>
+<div class="facts">
+<div><small><%= t('Undergraduate student','本科生 · 2024 级') %></small><a href="https://www.xidian.edu.cn/"><%= t('Xidian University','西安电子科技大学') %></a></div>
+<div><small><%= t('Major','专业') %></small><strong><%= t('Communication Engineering','通信工程（中外合作）') %></strong></div>
+</div>
+<% if(page.zh){ %>
+<p>我是鲁铭康，来自杭州，就读于<a href="https://ste.xidian.edu.cn/">西安电子科技大学通信工程学院</a>。我关注<b>低轨卫星网络中的联邦学习</b>和<b>智能体的工具调用</b>。最近，我在研究智能体如何根据工具留下的文件和记录，判断过去的结论能否用于新任务。</p>
+<% }else{ %>
+<p>I’m an undergraduate at the <a href="https://ste.xidian.edu.cn/">School of Telecommunication Engineering</a>, <a href="https://www.xidian.edu.cn/">Xidian University</a>. I study <b>federated learning in satellite networks</b> and <b>tool use in AI agents</b>. I’m currently exploring how agents can use evidence from previous runs to decide when to reuse a result.</p>
+<% } %>
+<div class="contacts">
+<a href="mailto:24012100033@stu.xidian.edu.cn" title="24012100033@stu.xidian.edu.cn"><svg viewBox="0 0 24 24" fill="#137cad"><rect width="24" height="24" rx="6"/><rect x="4" y="6" width="16" height="12" rx="2" fill="white"/><path d="M4 7l8 6 8-6" fill="none" stroke="#137cad" stroke-width="1.6"/></svg><%= t('Email','邮箱') %></a>
+<a href="https://github.com/wsdbybyd"><svg viewBox="0 0 24 24" fill="#524083"><rect width="24" height="24" rx="6"/><path fill="white" d="M6 8Q5 5 6 4L10 6Q12 5 14 6L18 4Q19 6 18 8C22 12 19 16 14 16Q15 17 15 21H9V19Q5 19 4 15Q6 15 7 17H9L10 16C5 16 2 12 6 8"/></svg>GitHub</a>
+<a href="/assets/Mingkang-Lu-CV.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#bf5048"><rect width="24" height="24" rx="6"/><path fill="white" d="M6 4H14L18 8V20H6Z"/><path stroke="#bf5048" stroke-width="1.5" d="M9 10H15M9 13H15M9 16H13"/></svg><%= t('CV (中文)','个人简历') %></a>
+<a href="/blog/"><svg viewBox="0 0 24 24" fill="#218373"><rect width="24" height="24" rx="6"/><path fill="white" d="M4 5Q9 5 11 7V19Q9 17 4 17ZM20 5Q15 5 13 7V19Q15 17 20 17Z"/></svg>Blog</a>
+</div>
+</div>
+<figure><img width="480" height="640" src="/assets/portrait.jpg" alt="Mingkang Lu 鲁铭康"><figcaption lang="zh-CN"><a href="<%= url_for(posts.find(p=>p.title==='我的2024')?.path || 'blog/essay/') %>">愿星河徜徉，未来一路有光。</a></figcaption></figure>
+</section>
+<details class="bio"><summary><%= t('Detailed profile','详细个人介绍') %></summary>
+<p><%= t('I grew up in Hangzhou and started studying communication engineering at Xidian in 2024. My first networking project involved tracing packets through a virtual network. Later, in the ISN undergraduate research program, I worked on a related problem in orbit. What can a satellite learn locally when it only has a few minutes to communicate with the ground?', '我在杭州长大，2024 年从杭州学军中学毕业后进入西电。最早做网络测量时，我在虚拟网络里追踪数据包的转发路径。后来加入 ISN 本科生科研培养计划，我开始思考另一个通信问题。如果卫星只有短暂的时间能与地面站通信，它能在本地学到什么？') %></p>
+<p><%= t('Outside the lab, I have served as a class representative and helped organize student technology and volunteer activities. I also play table tennis and enjoy science fiction. My blog collects my notes on programmable networks and reinforcement learning, alongside essays in Chinese.','科研之外，我做过班长，也在通院科协和地平线志愿者队参与组织工作。我喜欢乒乓球和科幻，博客里有我的 P4 和强化学习笔记，也有一些写给过去自己的随笔。') %> <a href="mailto:24012100033@stu.xidian.edu.cn">24012100033@stu.xidian.edu.cn</a></p>
+</details>
+<section id="news"><h2><%= t('News','近期动态') %></h2>
+<ul class="lines"><% data.news.forEach(([when,en,cn])=>{ %><li><time><%= when %></time><span><%- t(en,cn) %></span></li><% }) %></ul></section>
+<section id="experience"><h2><%= t('Experience','教育与科研经历') %></h2>
+<div class="school"><div><h3><a href="https://www.xidian.edu.cn/"><%= t('Xidian University','西安电子科技大学') %></a></h3>
+<p><%= t('B.Eng. student in Communication Engineering · Sino-British joint program','通信工程学院 · 通信工程（中外合作）本科在读') %></p>
+<p><%= t('GPA 4.0/4.0 · Ranked 1st of 101 by coursework for graduate recommendation, first four semesters','GPA 4.0/4.0 · 前四学期推免排名课程均分 97.063，排名 1/101') %></p></div><time><%= t('Sep 2024 – Present','2024.09 至今') %></time></div>
+<div class="school"><div><h3><a href="https://isn.xidian.edu.cn/"><%= t('ISN Laboratory, Xidian University','空天地一体化综合业务网全国重点实验室（ISN）') %></a></h3>
+<p><%= t('Undergraduate research program · Advised by Dan Wang','本科生科研培养计划 · 导师 王丹') %></p></div><time><%= t('Jul 2025 – Jun 2026','2025.07 – 2026.06') %></time></div>
+</section>
+<section id="research"><h2><%= t('Research','科研项目与成果') %></h2>
+<% data.research.forEach(([icon,en,cn,role,roleCn,desc,descCn,result,resultCn,url,label])=>{ %>
+<div class="study"><img src="/assets/<%= icon %>.svg" width="124" height="94" loading="lazy" alt=""><div><h3><%= t(en,cn) %></h3><div class="meta"><%= t(role,roleCn) %></div>
+<p><%= t(desc,descCn) %></p>
+<% if(result){ %><details><summary><%= t('Results and status','结果与进展') %></summary><p><%= t(result,resultCn) %></p></details><% } %>
+<% if(url){ %><a href="<%= url %>"><%= label %> ↗</a><% } %></div></div><% }) %>
+</section>
+<section id="projects"><h2><%= t('Selected Projects','工程项目') %></h2>
+<% data.projects.forEach(([en,cn,desc,descCn,url])=>{ %><p><b><%= t(en,cn) %></b> · <%= t(desc,descCn) %> <% if(url){ %><a href="<%= url %>">GitHub ↗</a><% } %></p><% }) %>
+</section>
+<section id="awards"><h2><%= t('Selected Awards','主要荣誉') %></h2>
+<ul class="lines awards"><% data.awards.forEach(([when,en,cn])=>{ %><li><time><%= when %></time><span><%= t(en,cn) %></span></li><% }) %></ul>
+</section>
+<section id="blog"><h2><a href="/blog/">Blog</a></h2>
+<% [false,true].forEach(personal=>{const items=posts.filter(p=>essay(p)===personal); %>
+<h3 class="group"><a href="<%= personal?'/blog/essay/':'/blog/' %>"><%= personal?'Essay':'Tech Blog' %> <small><%= t('View all','查看全部') %> (<%= items.length %>) →</small></a></h3>
+<%- partial('list',{items:items.slice(0,3)}) %><% }) %></section>
+
+

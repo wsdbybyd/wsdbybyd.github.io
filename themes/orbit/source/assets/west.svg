@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 580">
+<defs>
+<linearGradient id="sea" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset=".16" stop-color="#97cef4"/><stop offset=".55" stop-color="#618fc8"/><stop offset="1" stop-color="#356699"/></linearGradient>
+<pattern id="panel" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#507db5" stroke="#d5e7fe" stroke-width=".8"/></pattern>
+<clipPath id="earth"><circle cx="-78" cy="715" r="326"/></clipPath>
+</defs>
+<g opacity=".83">
+<circle cx="-78" cy="715" r="331" stroke="#fff" stroke-width="6" fill="url(#sea)"/>
+<g clip-path="url(#earth)">
+<path fill="#86c0c1" d="M0 390L25 420 35 419 46 432 43 454 58 460 53 472 60 476 94 492 89 505 104 510 122 543 101 562 83 560 61 580H0Z"/>
+<path fill="#a9d3c9" d="M28 411L90 426 99 456 86 454 63 435 50 432ZM0 427L26 450 21 458 32 465 32 475 16 478 0 471Z"/>
+<g fill="none" stroke="white" opacity=".73"><path stroke-width="6" d="M-32 424Q56 432 107 508T187 564M54 418Q100 423 143 497M-10 553Q64 541 99 599"/><path stroke-width="2" d="M-39 426Q34 437 98 509T175 568M29 426Q86 448 123 497M-13 474Q58 472 82 522M116 446Q151 493 219 535M-6 537Q54 538 107 580"/></g>
+</g>
+<g transform="translate(89 236) rotate(-31)">
+<path stroke="#506b89" stroke-width="6" d="M-46 0H46"/>
+<g stroke="#eaf6ff" stroke-width="2" fill="url(#panel)"><rect x="-81" y="-18" width="54" height="36"/><rect x="27" y="-18" width="54" height="36"/></g>
+<path fill="#f4bd63" d="M-18 -18H15V17H-18Z"/><path fill="#d59042" d="M15 -18L22 -24V10L15 17Z"/><path fill="#fff1d3" d="M-18 -18L-11 -24H22L15 -18Z"/>
+<rect x="-11" y="-12" width="19" height="22" rx="2" fill="#59799d"/><circle r="7" cy="-1" fill="#e4e9ef"/><circle r="5" cy="-1" fill="#385675"/>
+<path stroke="#486584" stroke-width="3" d="M-10 -21V-40M-6 16V26"/><path fill="#fff" stroke="#6683a3" stroke-width="1.4" d="M-23 33Q-6 13 11 33Z"/><path d="M-17 33L-6 44 6 33" stroke="#486584" fill="none"/><circle fill="#d69244" cx="-6" cy="44" r="3"/>
+<path stroke="#82b5df" stroke-width="2" d="M-19 51Q-6 61 7 51M-26 63Q-6 78 14 63" fill="none"/>
+</g>
+<path stroke="white" d="M-20 217Q95 141 233 221M-9 311Q102 222 310 291" fill="none" stroke-width="1.6" stroke-dasharray="5 7"/>
+</g></svg>

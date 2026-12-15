@@ -1,0 +1,139 @@
+{
+  "news": [
+    [
+      "2026",
+      "I received the <b>National Scholarship</b> for the second consecutive academic year.",
+      "连续第二学年获得<b>国家奖学金</b>。"
+    ],
+    [
+      "2026",
+      "Our team won <b>Second Prize</b> in the national final of the 15th Challenge Cup entrepreneurship competition.",
+      "团队获第十五届“挑战杯”中国大学生创业计划竞赛主体赛<b>全国二等奖</b>。"
+    ],
+    [
+      "2026",
+      "I led a team building interactive acoustics simulations. We won <b>Second Prize</b> in the national physics experiment competition.",
+      "我带队完成的“声振视界”获全国大学生物理实验竞赛（创新）<b>全国二等奖</b>。"
+    ],
+    [
+      "07/2026",
+      "We completed our undergraduate research project on performance measurement in HPC networks.",
+      "我负责的省级大创项目“智算灵析”结题，研究高性能计算网络的性能检测。"
+    ],
+    [
+      "06/2026",
+      "Our patent application on lightweight federated learning for LEO satellite networks was filed.",
+      "我们关于低轨卫星网络轻量化联邦学习的发明专利申请获受理。"
+    ],
+    [
+      "07/2025",
+      "I joined the ISN Laboratory’s undergraduate research program at Xidian University.",
+      "加入西安电子科技大学 ISN 全国重点实验室本科生科研培养计划。"
+    ]
+  ],
+  "research": [
+    [
+      "sat",
+      "FGA-FL · Federated learning in low Earth orbit",
+      "FGA-FL · 低轨卫星网络中的轻量化联邦学习",
+      "ISN Laboratory · Project coordinator · Advisor: Dan Wang",
+      "ISN 全国重点实验室 · 课题联系人 · 导师 王丹",
+      "A satellite may lose contact with the ground before it finishes training. I designed a scheme in which a ground-based ResNet18 teaches a smaller MobileNetV2 during contact windows. The satellite continues learning through self-distillation between passes.",
+      "卫星与地面站的连接时断时续，星上算力也有限。我提出地面辅助方案，在可见窗口内由地面的 ResNet18 向星上的 MobileNetV2 蒸馏知识，两次过境之间再由卫星在本地自蒸馏。",
+      "In 48-hour simulations at 2 Mbps, accuracy reached 41.74% on CIFAR-100 and 72.83% on EuroSAT-RGB, gains of 2.23 and 2.56 percentage points over FedMeta-G. Manuscript in preparation. Patent application filed in June 2026, second inventor and first student inventor.",
+      "在 48 小时、2 Mbps 链路仿真中，CIFAR-100 和 EuroSAT-RGB 准确率分别达到 41.74% 和 72.83%，比 FedMeta-G 高 2.23 和 2.56 个百分点。论文已完成初稿，发明专利申请于 2026 年 6 月获受理，我是第二发明人（学生第一）。"
+    ],
+    [
+      "agent",
+      "NSS-EviMem · Evidence for AI agent memory",
+      "NSS-EviMem · 智能体工具调用与证据记忆",
+      "NSS Laboratory · Team member · Advisor: Xutong Mu",
+      "NSS 实验室 · 国家级大创项目成员 · 导师 穆旭彤",
+      "How can an agent tell whether a past result still applies? I built an OpenClaw plugin that records tool inputs, outputs and file hashes. It checks task constraints before reusing a memory and suggests a retry when an output is missing or fails a check.",
+      "智能体怎样判断上次的结论还能不能用？我为 OpenClaw 开发了一个插件，记录工具参数、返回值和文件哈希。复用记忆前，插件会核对两次任务的约束，发现产物缺失或不符合要求时生成重试计划。",
+      "",
+      "",
+      "https://github.com/wsdbybyd/openclaw-nss-evimem-plugin",
+      "GitHub"
+    ],
+    [
+      "net",
+      "Measuring high-performance computing networks",
+      "智算灵析 · 高性能计算网络性能检测",
+      "Project lead · Advisor: Gang Liu · Dec 2024 – Jul 2026",
+      "省级大创项目负责人、第一完成人 · 导师 刘刚 · 2024.12 – 2026.07",
+      "I built the network measurement module. I generated probes with Scapy and configured forwarding rules in Mininet to check whether packets followed the intended paths.",
+      "我负责网络性能检测模块，用 Scapy 构造主动探测包，在 Mininet 里搭建网络拓扑、配置转发流表，验证探测包是否沿预期路径转发。",
+      "",
+      "",
+      "/categories/P4/",
+      "P4 notes · P4 笔记"
+    ],
+    [
+      "signal",
+      "BeiDou short messages for remote construction sites",
+      "安全宝 · 面向山区施工的北斗短报文通信",
+      "Team member · Advisor: Huaxi Gu",
+      "国家级大创项目成员 · 导师 顾华玺",
+      "I helped connect BeiDou short messages to an MQTT application for construction sites in the Qinling Mountains. Our ground station subscribes to and displays messages from terminals in the field.",
+      "我参与北斗短报文与 MQTT 业务系统的对接，让地面端可以订阅并展示秦岭山区施工终端通过卫星回传的消息。",
+      "I am the sixth inventor on the published patent application for a lightweight communication protocol.",
+      "相关的轻量化通信协议发明专利申请已公开，我是第六发明人。",
+      "https://patents.google.com/patent/CN120499298A/zh",
+      "CN120499298A"
+    ]
+  ],
+  "projects": [
+    [
+      "Acoustics and vibration lab",
+      "声振视界",
+      "I led a team developing interactive experiments that show how sound fields and vibration patterns change as students adjust parameters.",
+      "我带队把声场和振动实验做成交互仿真，让学生调节实验参数，观察声场分布和振动图样的变化。",
+      "https://github.com/Cheneyu-Chen/-"
+    ],
+    [
+      "iPong Pro",
+      "乒步青云",
+      "I worked on a table tennis video analysis project. We used frame-by-frame detections to track the ball, estimate its speed and count rallies.",
+      "我参与了乒乓球视频分析项目。团队从逐帧检测结果中跟踪乒乓球轨迹，估算球速并统计回合。"
+    ],
+    [
+      "BIMBase",
+      "铁路桥梁智能建模",
+      "I helped connect drawing recognition and parametric bridge modeling so designers could preview spans and components before generating a railway bridge.",
+      "我参与串联图纸识别、设计参数优化与 BIMBase 参数化建模，让设计者在生成整桥前预览跨径和构件布置。"
+    ]
+  ],
+  "awards": [
+    [
+      "2025, 2026",
+      "National Scholarship · Two consecutive academic years",
+      "国家奖学金 · 2024–2025、2025–2026 学年"
+    ],
+    [
+      "2026",
+      "National Second Prize · 15th Challenge Cup, China Collegiate Entrepreneurship Competition",
+      "第十五届“挑战杯”中国大学生创业计划竞赛主体赛 · 全国二等奖"
+    ],
+    [
+      "2026",
+      "National Third Prize · Challenge Cup, Youth Science and Technology Innovation Challenge",
+      "“挑战杯”中国青年科技创新“揭榜挂帅”擂台赛 · 全国三等奖"
+    ],
+    [
+      "2026",
+      "National Second Prize · 12th China Undergraduate Physics Experiment Competition (Innovation)",
+      "第十二届全国大学生物理实验竞赛（创新）· 全国二等奖"
+    ],
+    [
+      "2025",
+      "National Silver Award · China International College Students’ Innovation Competition",
+      "中国国际大学生创新大赛高教主赛道 · 全国银奖"
+    ],
+    [
+      "2025, 2026",
+      "Shaanxi First Prize (2025) and Second Prize (2026) · China Undergraduate Mathematical Contest in Modeling",
+      "全国大学生数学建模竞赛 · 陕西赛区一等奖（2025）、二等奖（2026）"
+    ]
+  ]
+}

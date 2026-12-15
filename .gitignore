@@ -1,0 +1,9 @@
+node_modules/
+public/
+db.json
+.publish/
+.deploy_git/
+*.log
+.env*
+.DS_Store
+.legacy/

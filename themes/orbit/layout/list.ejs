@@ -1,0 +1,3 @@
+<div class="entries"><% items.forEach(p=>{ %>
+<a class="entry" href="<%= url_for(p.path) %>"><time><%= date(p.date,'YYYY-MM-DD') %></time><span><%= p.title %></span><small><%= p.categories.toArray().map(c=>c.name).join(' · ') %></small></a>
+<% }) %></div>

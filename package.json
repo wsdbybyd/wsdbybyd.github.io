@@ -1,0 +1,25 @@
+{
+  "name": "wsdbybyd.github.io",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "hexo clean && hexo generate && node tools/check.js",
+    "clean": "hexo clean",
+    "deploy": "npm run build && node tools/publish.js",
+    "server": "hexo server"
+  },
+  "hexo": {
+    "version": "7.3.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/outfit": "^5.3.1",
+    "hexo": "^7.3.0",
+    "hexo-generator-archive": "^2.0.0",
+    "hexo-generator-category": "^2.0.0",
+    "hexo-generator-index": "^4.0.0",
+    "hexo-generator-tag": "^2.0.0",
+    "hexo-renderer-ejs": "^2.0.0",
+    "hexo-renderer-pandoc": "^0.5.0",
+    "hexo-server": "^3.0.0"
+  }
+}
