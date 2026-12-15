@@ -1,327 +1,43 @@
-
-
-<!DOCTYPE html>
-<html lang="zh-CN" data-default-color-scheme=auto>
-
-
-
+<!doctype html>
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>基于网内聚合的分布式机器学习加速策略研究 · Mingkang Lu</title>
+<meta name="description" content="基于网内聚合的分布式机器学习加速策略研究 · Mingkang Lu">
+<link rel="canonical" href="https://wsdbybyd.github.io/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/">
 
-  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid_me.png">
-  <link rel="icon" href="/img/fluid_me.png">
-  
-
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
-  <meta http-equiv="x-ua-compatible" content="ie=edge">
-  
-  <meta name="theme-color" content="#2f4154">
-  <meta name="author" content="Wsdbybyd">
-  <meta name="keywords" content="">
-  
-    <meta name="description" content="摘要  研究背景  大规模神经网络训练需求激增，单机训练效率低，而PS-Worker、AllReduce存在显著缺陷  PS-Worker：参数服务器带宽瓶颈限制规模扩展 AllReduce：通信延迟随节点数线性增长  网内聚合（ In-Network Aggregation） 成为了加速分布式机器学习训练的新方向  通过可编程交换机将梯度聚合卸载到网络层，减少主机计算压力">
-<meta property="og:type" content="article">
-<meta property="og:title" content="基于网内聚合的分布式机器学习加速策略研究">
-<meta property="og:url" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/index.html">
-<meta property="og:site_name" content="Wsdbybyd">
-<meta property="og:description" content="摘要  研究背景  大规模神经网络训练需求激增，单机训练效率低，而PS-Worker、AllReduce存在显著缺陷  PS-Worker：参数服务器带宽瓶颈限制规模扩展 AllReduce：通信延迟随节点数线性增长  网内聚合（ In-Network Aggregation） 成为了加速分布式机器学习训练的新方向  通过可编程交换机将梯度聚合卸载到网络层，减少主机计算压力">
-<meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/1.png">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/2.png">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/3.png">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/4.png">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/5.png">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/6.png">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/7.png">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/8.png">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/9.png">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/10.png">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/11.png">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/12.png">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/13.png">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/18.png">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/19.png">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/14.png">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/15.png">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/16.png">
-<meta property="og:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/17.png">
-<meta property="article:published_time" content="2025-07-04T16:50:00.000Z">
-<meta property="article:modified_time" content="2025-07-04T16:54:12.579Z">
-<meta property="article:author" content="Wsdbybyd">
-<meta property="article:tag" content="原创">
-<meta property="article:tag" content="在网计算">
-<meta property="article:tag" content="2025">
-<meta property="article:tag" content="网内聚合">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="http://example.com/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/1.png">
-  
-  
-  
-  <title>基于网内聚合的分布式机器学习加速策略研究 - Wsdbybyd</title>
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
-
-
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
-
-  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
-
-
-
-<!-- 主题依赖的图标库，不要自行修改 -->
-<!-- Do not modify the link that theme dependent icons -->
-
-<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
-
-
-
-<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
-
-
-<link  rel="stylesheet" href="/css/main.css" />
-
-
-  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
-  
-    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
-  
-
-
-
-
-  <script id="fluid-configs">
-    var Fluid = window.Fluid || {};
-    Fluid.ctx = Object.assign({}, Fluid.ctx)
-    var CONFIG = {"hostname":"example.com","root":"/","version":"1.9.8","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":"52Z5Ks9jpkkA8Nk9gIMDFgGD-gzGzoHsz","app_key":"CsGFqxm0pVH3GDRIHhk6l63y","server_url":"https://52z5ks9j.lc-cn-n1-shared.com","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
-
-    if (CONFIG.web_analytics.follow_dnt) {
-      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
-      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
-    }
-  </script>
-  <script  src="/js/utils.js" ></script>
-  <script  src="/js/color-schema.js" ></script>
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-    
-  
-
-
-
-  
+<link rel="icon" href="/assets/mark.svg">
+<link rel="preload" as="font" type="font/woff2" href="/assets/outfit.woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script defer src="/assets/site.js"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
+<body class="reading">
+<div class="sky" aria-hidden="true"><div class="satellite"></div><div class="station"></div></div>
+<header><div class="bar">
+<a class="brand" href="/">Mingkang LU <span>/ Homepage</span></a>
+<nav id="navigation">
+<a href="/#news" >News</a>
 
+<a href="/#experience" >Experience</a>
 
-<body>
-  
+<a href="/#research" >Research</a>
 
-  <header>
-    
+<a href="/#projects" >Projects</a>
 
-<div class="header-inner" style="height: 70vh;">
-  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
-  <div class="container">
-    <a class="navbar-brand" href="/">
-      <strong>Wsdbybyd</strong>
-    </a>
+<a href="/#awards" >Awards</a>
 
-    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
-            data-target="#navbarSupportedContent"
-            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <div class="animated-icon"><span></span><span></span><span></span></div>
-    </button>
+<a href="/blog/" aria-current="page">Blog</a>
+<a href="/assets/Mingkang-Lu-CV.pdf" target="_blank" rel="noopener">CV <span class="arrow">↗</span></a></nav>
+<div class="actions">
 
-    <!-- Collapsible content -->
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav ml-auto text-center">
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/" target="_self">
-                <i class="iconfont icon-home-fill"></i>
-                <span>首页</span>
-              </a>
-            </li>
-          
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/archives/" target="_self">
-                <i class="iconfont icon-archive-fill"></i>
-                <span>归档</span>
-              </a>
-            </li>
-          
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/categories/" target="_self">
-                <i class="iconfont icon-category-fill"></i>
-                <span>分类</span>
-              </a>
-            </li>
-          
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/tags/" target="_self">
-                <i class="iconfont icon-tags-fill"></i>
-                <span>标签</span>
-              </a>
-            </li>
-          
-        
-          
-          
-          
-          
-            <li class="nav-item">
-              <a class="nav-link" href="/about/" target="_self">
-                <i class="iconfont icon-user-fill"></i>
-                <span>关于</span>
-              </a>
-            </li>
-          
-        
-        
-          <li class="nav-item" id="search-btn">
-            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
-              <i class="iconfont icon-search"></i>
-            </a>
-          </li>
-          
-        
-        
-          <li class="nav-item" id="color-toggle-btn">
-            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
-              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
-            </a>
-          </li>
-        
-      </ul>
-    </div>
-  </div>
-</nav>
-
-  
-
-<div id="banner" class="banner" parallax=true
-     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
-  <div class="full-bg-img">
-    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
-      <div class="banner-text text-center fade-in-up">
-        <div class="h2">
-          
-            <span id="subtitle" data-typed-text="基于网内聚合的分布式机器学习加速策略研究"></span>
-          
-        </div>
-
-        
-          
-  <div class="mt-3">
-    
-    
-      <span class="post-meta">
-        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
-        <time datetime="2025-07-05 00:50" pubdate>
-          2025年7月5日 凌晨
-        </time>
-      </span>
-    
-  </div>
-
-  <div class="mt-1">
-    
-      <span class="post-meta mr-2">
-        <i class="iconfont icon-chart"></i>
-        
-          4.6k 字
-        
-      </span>
-    
-
-    
-      <span class="post-meta mr-2">
-        <i class="iconfont icon-clock-fill"></i>
-        
-        
-        
-          39 分钟
-        
-      </span>
-    
-
-    
-    
-      
-        <span id="leancloud-page-views-container" class="post-meta" style="display: none">
-          <i class="iconfont icon-eye" aria-hidden="true"></i>
-          <span id="leancloud-page-views"></span> 次
-        </span>
-        
-      
-      
-    
-  </div>
-
-
-        
-      </div>
-
-      
-    </div>
-  </div>
-</div>
-
-</div>
-
-  </header>
-
-  <main>
-    
-      
-
-<div class="container-fluid nopadding-x">
-  <div class="row nomargin-x">
-    <div class="side-col d-none d-lg-block col-lg-2">
-      
-
-    </div>
-
-    <div class="col-lg-8 nopadding-x-md">
-      <div class="container nopadding-x-md" id="board-ctn">
-        <div id="board">
-          <article class="post-content mx-auto">
-            <h1 id="seo-header">基于网内聚合的分布式机器学习加速策略研究</h1>
-            
-            
-              <div class="markdown-body">
-                
-                <h1 id="摘要">摘要</h1>
+<button class="mode" aria-label="Toggle dark mode" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 14A9.5 9.5 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/></svg></button>
+<button class="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
+</div></header>
+<main><a href="/blog/">← Tech Blog</a>
+<h1>基于网内聚合的分布式机器学习加速策略研究</h1>
+<div class="meta">2025-07-05 · <a class="category-link" href="/categories/%E5%9C%A8%E7%BD%91%E8%AE%A1%E7%AE%97/">在网计算</a></div>
+<article><h1 id="摘要">摘要</h1>
 <ul>
 <li>研究背景
 <ul>
@@ -330,8 +46,7 @@
 <li>PS-Worker：参数服务器带宽瓶颈限制规模扩展</li>
 <li>AllReduce：通信延迟随节点数线性增长</li>
 </ul></li>
-<li>网内聚合（ In-Network Aggregation）
-成为了加速分布式机器学习训练的新方向
+<li>网内聚合（ In-Network Aggregation） 成为了加速分布式机器学习训练的新方向
 <ul>
 <li>通过可编程交换机将梯度聚合卸载到网络层，减少主机计算压力与网络流量</li>
 <li>受限于交换机内存与计算能力</li>
@@ -345,8 +60,7 @@
 </ul></li>
 <li>问题2
 <ul>
-<li>网内聚合扩展规模受限于可编程交换机有限的计算能力，大规模分布式训练中部署难度和成本高，
-以及现有网内聚合扩展策略没有充分利用机内高带宽资源</li>
+<li>网内聚合扩展规模受限于可编程交换机有限的计算能力，大规模分布式训练中部署难度和成本高， 以及现有网内聚合扩展策略没有充分利用机内高带宽资源</li>
 </ul></li>
 </ul></li>
 <li>解决方案
@@ -358,10 +72,8 @@
 </ul></li>
 <li>问题2：CINA链式扩展策略
 <ul>
-<li>将 ToR（Top of Rack）交换机替换为可编程交换机，在 ToR
-层形成一条网内聚合的链式流水线</li>
-<li>利用机内高带宽，在机内进行 Ring-Reduce
-将梯度聚合到机内主节点上，协同流水线进行机间的网内聚合</li>
+<li>将 ToR（Top of Rack）交换机替换为可编程交换机，在 ToR 层形成一条网内聚合的链式流水线</li>
+<li>利用机内高带宽，在机内进行 Ring-Reduce 将梯度聚合到机内主节点上，协同流水线进行机间的网内聚合</li>
 </ul></li>
 </ul></li>
 <li>关键词
@@ -387,7 +99,7 @@
 <ul>
 <li>参数服务器（PS）节点多对一通信导致带宽瓶颈</li>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/1.png" srcset="/img/loading.gif" lazyload alt="PS架构瓶颈">
+<img src="1.png" alt="PS架构瓶颈" />
 <figcaption aria-hidden="true">PS架构瓶颈</figcaption>
 </figure></li>
 </ul></li>
@@ -395,7 +107,7 @@
 <ul>
 <li>通信延迟随节点数线性增长，长环结构受限于最低带宽链路​</li>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/2.png" srcset="/img/loading.gif" lazyload alt="AllReduce瓶颈">
+<img src="2.png" alt="AllReduce瓶颈" />
 <figcaption aria-hidden="true">AllReduce瓶颈</figcaption>
 </figure></li>
 </ul></li>
@@ -411,11 +123,7 @@
 <ul>
 <li>工作流程
 <ul>
-<li>作为中心化的 PS 将在本地维护一个全局模型， 负责更新 Worker
-上的本地模型。 在每次迭代训练中，训练数据集会被分割并分配给每个 Worker
-进行本地训练，完成训练后计算梯度值并将其推送给 PS。 PS 收到来自各个
-Worker 的梯度后，使用随机梯度下降法或其他优化算法更新全局模型。随后
-Worker 会从 PS 拉取最新的模型以便进入下一次迭代训练。</li>
+<li>作为中心化的 PS 将在本地维护一个全局模型， 负责更新 Worker 上的本地模型。 在每次迭代训练中，训练数据集会被分割并分配给每个 Worker 进行本地训练，完成训练后计算梯度值并将其推送给 PS。 PS 收到来自各个 Worker 的梯度后，使用随机梯度下降法或其他优化算法更新全局模型。随后 Worker 会从 PS 拉取最新的模型以便进入下一次迭代训练。</li>
 </ul></li>
 <li>演进历程
 <ul>
@@ -455,13 +163,8 @@ Worker 会从 PS 拉取最新的模型以便进入下一次迭代训练。</li>
 <ul>
 <li>工作流程
 <ul>
-<li>不同于参数服务器模式需要 PS 和Worker 两类工作节点，在 AllReduce
-模式中只需要 Worker 节点， 模型参数或梯度只在 Worker 之间传输，每个
-Worker 都是平等的</li>
-<li>将所有 Worker连接成一个逻辑环，每个 Worker
-把本地计算得到的梯度划分成 N
-份并依次把自己的梯度同步给下一个邻居Worker，总共经过 2*(N-1)轮同步，
-才能够完成所有 Worker 的梯度更新</li>
+<li>不同于参数服务器模式需要 PS 和Worker 两类工作节点，在 AllReduce 模式中只需要 Worker 节点， 模型参数或梯度只在 Worker 之间传输，每个 Worker 都是平等的</li>
+<li>将所有 Worker连接成一个逻辑环，每个 Worker 把本地计算得到的梯度划分成 N 份并依次把自己的梯度同步给下一个邻居Worker，总共经过 2*(N-1)轮同步， 才能够完成所有 Worker 的梯度更新</li>
 </ul></li>
 <li>优化方案
 <ul>
@@ -482,10 +185,9 @@ Worker 都是平等的</li>
 </ul></li>
 <li>网内聚合技术
 <ul>
-<li>基于可编程网络设备（如可编程交换机、 FPGA 或智能网卡等）
-的计算能力加速各种聚合应用</li>
+<li>基于可编程网络设备（如可编程交换机、 FPGA 或智能网卡等） 的计算能力加速各种聚合应用</li>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/3.png" srcset="/img/loading.gif" lazyload alt="常见网内聚合解决方案对比">
+<img src="3.png" alt="常见网内聚合解决方案对比" />
 <figcaption aria-hidden="true">常见网内聚合解决方案对比</figcaption>
 </figure></li>
 </ul></li>
@@ -516,7 +218,7 @@ Worker 都是平等的</li>
 <li>通信开销随节点数增长，可能引发掉队者问题</li>
 </ul></li>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/4.png" srcset="/img/loading.gif" lazyload alt="分布式数据并行训练">
+<img src="4.png" alt="分布式数据并行训练" />
 <figcaption aria-hidden="true">分布式数据并行训练</figcaption>
 </figure></li>
 </ul></li>
@@ -542,7 +244,7 @@ Worker 都是平等的</li>
 </ul></li>
 </ul></li>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/5.png" srcset="/img/loading.gif" lazyload alt="分布式模型并行训练">
+<img src="5.png" alt="分布式模型并行训练" />
 <figcaption aria-hidden="true">分布式模型并行训练</figcaption>
 </figure></li>
 </ul></li>
@@ -575,8 +277,7 @@ Worker 都是平等的</li>
 </ul></li>
 <li>类MapReduce应用
 <ul>
-<li>使用网内聚合在交换机侧完成部分数据的规约任务， 在 Reduce
-阶段减少发送给 Reducer 节点的数据， 降低 Incast 现象出现的概率</li>
+<li>使用网内聚合在交换机侧完成部分数据的规约任务， 在 Reduce 阶段减少发送给 Reducer 节点的数据， 降低 Incast 现象出现的概率</li>
 </ul></li>
 <li>分布式存储修复
 <ul>
@@ -623,8 +324,7 @@ Worker 都是平等的</li>
 </ul></li>
 </ul></li>
 </ul>
-<h1 id="第三章-基于-ring-allreduce-与网内聚合的混合同步算法设计">第三章
-基于 Ring-AllReduce 与网内聚合的混合同步算法设计</h1>
+<h1 id="第三章-基于-ring-allreduce-与网内聚合的混合同步算法设计">第三章 基于 Ring-AllReduce 与网内聚合的混合同步算法设计</h1>
 <ul>
 <li>问题分析
 <ul>
@@ -632,13 +332,7 @@ Worker 都是平等的</li>
 <ul>
 <li>算法逻辑
 <ul>
-<li>所有计算节点
-在逻辑拓扑上形成一个环，计算节点反向传播结束得到梯度后，会将梯度均匀切分成
-n
-份。每个节点错开将其中一份梯度发送给右邻居，并接收左邻居的一份梯度与本地梯度进行聚合。然后每个节点再将上一步聚合好的一份梯度继续发送给右邻居，重复上一步的操作。在进行
-n-1步后，每个节点都将得到一份聚合了所有节点梯度的结果。
-之后每个节点继续将聚合结果发送给右邻居，同时接收左邻居的聚合结果并覆盖本地位置的梯度。然后每个节点再将上一步接收的聚合结果继续发送给右邻居，重复上一步的操作。在进行
-n-1 步后，每个节点都将得到整份聚合了所有节点梯度的结果</li>
+<li>所有计算节点 在逻辑拓扑上形成一个环，计算节点反向传播结束得到梯度后，会将梯度均匀切分成 n 份。每个节点错开将其中一份梯度发送给右邻居，并接收左邻居的一份梯度与本地梯度进行聚合。然后每个节点再将上一步聚合好的一份梯度继续发送给右邻居，重复上一步的操作。在进行 n-1步后，每个节点都将得到一份聚合了所有节点梯度的结果。 之后每个节点继续将聚合结果发送给右邻居，同时接收左邻居的聚合结果并覆盖本地位置的梯度。然后每个节点再将上一步接收的聚合结果继续发送给右邻居，重复上一步的操作。在进行 n-1 步后，每个节点都将得到整份聚合了所有节点梯度的结果</li>
 </ul></li>
 <li>优势
 <ul>
@@ -649,9 +343,8 @@ n-1 步后，每个节点都将得到整份聚合了所有节点梯度的结果<
 <li>通信延迟随节点数线性增长</li>
 </ul></li>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/6.png" srcset="/img/loading.gif" lazyload alt="Ring-AllReduce 同步算法示意图">
-<figcaption aria-hidden="true">Ring-AllReduce
-同步算法示意图</figcaption>
+<img src="6.png" alt="Ring-AllReduce 同步算法示意图" />
+<figcaption aria-hidden="true">Ring-AllReduce 同步算法示意图</figcaption>
 </figure></li>
 </ul></li>
 <li>网内聚合算法
@@ -677,8 +370,7 @@ n-1 步后，每个节点都将得到整份聚合了所有节点梯度的结果<
 </ul></li>
 <li>动态共享内存分配
 <ul>
-<li>内存由多个任务共享，每个任务的梯度数据包按照先到先服务的机制占用聚合器。此外
-ESA 还能通过优先级机制抢占已被占用的聚合器</li>
+<li>内存由多个任务共享，每个任务的梯度数据包按照先到先服务的机制占用聚合器。此外 ESA 还能通过优先级机制抢占已被占用的聚合器</li>
 <li>需要PS节点容错，有可能将回退成 PS-Worker 的训练模式</li>
 </ul></li>
 <li>在多训练任务的场景下采用动态共享内存分配模式更能充分发挥网内聚合的性能</li>
@@ -691,24 +383,17 @@ ESA 还能通过优先级机制抢占已被占用的聚合器</li>
 <ul>
 <li>主要流程
 <ol type="1">
-<li>初始化工作，
-在同步开始时，可编程交换机将内存划分成大小相同的聚合器，
-每个聚合器负责一组梯度的聚合任务。计算节点将梯度切分成大小与聚合器内存相同的梯度块，并将梯度块分组，
-然后对按组将梯度块打包成梯度数据包发送到可编程交换机中进行网内聚合</li>
-<li>当某个节点的梯度数据包在可编程交换机中寻找到连续的 n
-个聚合器时，该梯度数据包将批量占领这 n
-个聚合器，并将梯度缓存在对应的聚合器中</li>
+<li>初始化工作， 在同步开始时，可编程交换机将内存划分成大小相同的聚合器， 每个聚合器负责一组梯度的聚合任务。计算节点将梯度切分成大小与聚合器内存相同的梯度块，并将梯度块分组， 然后对按组将梯度块打包成梯度数据包发送到可编程交换机中进行网内聚合</li>
+<li>当某个节点的梯度数据包在可编程交换机中寻找到连续的 n 个聚合器时，该梯度数据包将批量占领这 n 个聚合器，并将梯度缓存在对应的聚合器中</li>
 <li>部分梯度块将转而执行网内聚合算法，并在完成所有计算节点的梯度聚合工作之后，可编程交换机会将聚合结果广播给每个计算节点</li>
 <li>若没有在可编程交换机中寻找到满足要求的聚合器组，则该梯度数据包所在的梯度组将继续执行算法的下一步</li>
-<li>如果之后 算法执行到 n-1 步之后，即AllGather 操作时，
-该梯度组将不再尝试寻找空闲聚合器， 继续完成 AllGather 操作</li>
+<li>如果之后 算法执行到 n-1 步之后，即AllGather 操作时， 该梯度组将不再尝试寻找空闲聚合器， 继续完成 AllGather 操作</li>
 </ol></li>
 <li>核心理念
 <ul>
 <li>动态混合执行
 <ul>
-<li>梯度同步过程在 ​Ring-AllReduce​ 与
-​网内聚合间动态切换，通过交换机内存占用状态决策执行路径</li>
+<li>梯度同步过程在 ​Ring-AllReduce​ 与 ​网内聚合间动态切换，通过交换机内存占用状态决策执行路径</li>
 </ul></li>
 <li>批量抢占机制
 <ul>
@@ -720,17 +405,15 @@ ESA 还能通过优先级机制抢占已被占用的聚合器</li>
 <li>单任务
 <ul>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/7.png" srcset="/img/loading.gif" lazyload alt="单任务时 RA-INA 算法的同步过程示例">
-<figcaption aria-hidden="true">单任务时 RA-INA
-算法的同步过程示例</figcaption>
+<img src="7.png" alt="单任务时 RA-INA 算法的同步过程示例" />
+<figcaption aria-hidden="true">单任务时 RA-INA 算法的同步过程示例</figcaption>
 </figure></li>
 </ul></li>
 <li>多任务
 <ul>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/8.png" srcset="/img/loading.gif" lazyload alt="多任务时 RA-INA 算法的同步过程示例">
-<figcaption aria-hidden="true">多任务时 RA-INA
-算法的同步过程示例</figcaption>
+<img src="8.png" alt="多任务时 RA-INA 算法的同步过程示例" />
+<figcaption aria-hidden="true">多任务时 RA-INA 算法的同步过程示例</figcaption>
 </figure></li>
 </ul></li>
 </ul></li>
@@ -748,7 +431,7 @@ ESA 还能通过优先级机制抢占已被占用的聚合器</li>
 <li>数据包格式
 <ul>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/9.png" srcset="/img/loading.gif" lazyload alt="梯度数据包的包格式">
+<img src="9.png" alt="梯度数据包的包格式" />
 <figcaption aria-hidden="true">梯度数据包的包格式</figcaption>
 </figure></li>
 </ul></li>
@@ -775,7 +458,7 @@ ESA 还能通过优先级机制抢占已被占用的聚合器</li>
 <li>聚合器结构设计
 <ul>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/10.png" srcset="/img/loading.gif" lazyload alt="聚合器结构">
+<img src="10.png" alt="聚合器结构" />
 <figcaption aria-hidden="true">聚合器结构</figcaption>
 </figure></li>
 </ul></li>
@@ -838,8 +521,7 @@ ESA 还能通过优先级机制抢占已被占用的聚合器</li>
 </ul></li>
 </ul></li>
 </ul>
-<h1 id="第四章-大规模分布式训练的网内聚合扩展策略设计">第四章
-大规模分布式训练的网内聚合扩展策略设计</h1>
+<h1 id="第四章-大规模分布式训练的网内聚合扩展策略设计">第四章 大规模分布式训练的网内聚合扩展策略设计</h1>
 <ul>
 <li>问题分析
 <ul>
@@ -847,20 +529,10 @@ ESA 还能通过优先级机制抢占已被占用的聚合器</li>
 <ul>
 <li>同步流程
 <ul>
-<li>首先所有服务器中的计算节点将梯度数据包向上发送到各自所在的 ToR
-交换机进行第一次网内聚合。 之后 ToR
-交换机继续向上将聚合好的梯度数据包发送给 ToR 交换机所连接的 AGG 交换机，
-进行第二次网内聚合。 然后 AGG
-交换机仍然将聚合好的梯度数据包向上发送给所连接的
-Core交换机进行最后一次网内聚合。 最后作为根节点的 Core
-交换机将得到所有计算节点梯度数据包的聚合结果， 并原路进行组播。
-在每一层中，
-该层的交换机都将进一步组播梯度数据包，最终到达每个计算节点，
-完成本次梯度同步</li>
+<li>首先所有服务器中的计算节点将梯度数据包向上发送到各自所在的 ToR 交换机进行第一次网内聚合。 之后 ToR 交换机继续向上将聚合好的梯度数据包发送给 ToR 交换机所连接的 AGG 交换机， 进行第二次网内聚合。 然后 AGG 交换机仍然将聚合好的梯度数据包向上发送给所连接的 Core交换机进行最后一次网内聚合。 最后作为根节点的 Core 交换机将得到所有计算节点梯度数据包的聚合结果， 并原路进行组播。 在每一层中， 该层的交换机都将进一步组播梯度数据包，最终到达每个计算节点， 完成本次梯度同步</li>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/11.png" srcset="/img/loading.gif" lazyload alt="HINA 在 Fat-Tree 网络拓扑中构建的聚合树">
-<figcaption aria-hidden="true">HINA 在 Fat-Tree
-网络拓扑中构建的聚合树</figcaption>
+<img src="11.png" alt="HINA 在 Fat-Tree 网络拓扑中构建的聚合树" />
+<figcaption aria-hidden="true">HINA 在 Fat-Tree 网络拓扑中构建的聚合树</figcaption>
 </figure></li>
 </ul></li>
 <li>缺陷
@@ -872,13 +544,10 @@ Core交换机进行最后一次网内聚合。 最后作为根节点的 Core
 <ul>
 <li>同步流程
 <ul>
-<li>MTINA 将根据参与训练任务的计算节点分布情况，以 Core
-交换机为根节点初始化生成多棵聚合树。 与 HINA 中生成的聚合树相同， MTINA
-中每棵聚合树的叶子节点均为计算节点，非叶子节点均为具有计算功能的可编程交换机</li>
+<li>MTINA 将根据参与训练任务的计算节点分布情况，以 Core 交换机为根节点初始化生成多棵聚合树。 与 HINA 中生成的聚合树相同， MTINA 中每棵聚合树的叶子节点均为计算节点，非叶子节点均为具有计算功能的可编程交换机</li>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/12.png" srcset="/img/loading.gif" lazyload alt="MTINA 在 Fat-Tree 网络拓扑中构建的聚合树">
-<figcaption aria-hidden="true">MTINA 在 Fat-Tree
-网络拓扑中构建的聚合树</figcaption>
+<img src="12.png" alt="MTINA 在 Fat-Tree 网络拓扑中构建的聚合树" />
+<figcaption aria-hidden="true">MTINA 在 Fat-Tree 网络拓扑中构建的聚合树</figcaption>
 </figure></li>
 </ul></li>
 <li>缺陷
@@ -938,26 +607,23 @@ Core交换机进行最后一次网内聚合。 最后作为根节点的 Core
 </ul></li>
 <li>Reduce-Scatter​
 <ol type="1">
-<li><span class="math inline"><em>G</em><sub>(<em>i</em>, 0)</sub> → <em>G</em><sub>(<em>i</em>, 1)</sub></span>发送块0，同时接收<span class="math inline"><em>G</em><sub>(<em>i</em>, 3)</sub> → <em>G</em><sub>(<em>i</em>, 0)</sub></span>块3</li>
-<li><span class="math inline"><em>G</em><sub>(<em>i</em>, 1)</sub> → <em>G</em><sub>(<em>i</em>, 2)</sub></span>发送块1，同时接收<span class="math inline"><em>G</em><sub>(<em>i</em>, 0)</sub> → <em>G</em><sub>(<em>i</em>, 1)</sub></span>块0</li>
+<li><span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo>→</mo><msub><mi>G</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msub></mrow><annotation encoding="application/x-tex">G_{(i,0)} \rightarrow G_{(i,1)}</annotation></semantics></math></span>发送块0，同时接收<span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo>→</mo><msub><mi>G</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msub></mrow><annotation encoding="application/x-tex">G_{(i,3)} \rightarrow G_{(i,0)}</annotation></semantics></math></span>块3</li>
+<li><span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo>→</mo><msub><mi>G</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msub></mrow><annotation encoding="application/x-tex">G_{(i,1)} \rightarrow G_{(i,2)}</annotation></semantics></math></span>发送块1，同时接收<span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo>→</mo><msub><mi>G</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msub></mrow><annotation encoding="application/x-tex">G_{(i,0)} \rightarrow G_{(i,1)}</annotation></semantics></math></span>块0</li>
 <li>…</li>
 </ol></li>
 <li>聚合终点​
 <ul>
-<li>经(n+k-2)步，所有梯度块聚合至<span class="math inline"><em>G</em><sub>(<em>i</em>, 3)</sub></span></li>
+<li>经(n+k-2)步，所有梯度块聚合至<span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>G</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow></msub><annotation encoding="application/x-tex">G_{(i,3)}</annotation></semantics></math></span></li>
 </ul></li>
 </ul></li>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/13.png" srcset="/img/loading.gif" lazyload alt="CINA 算法使用 4 个 GPU 进行 Ring-Reduce 操作的分解过程">
-<figcaption aria-hidden="true">CINA 算法使用 4 个 GPU 进行 Ring-Reduce
-操作的分解过程</figcaption>
+<img src="13.png" alt="CINA 算法使用 4 个 GPU 进行 Ring-Reduce 操作的分解过程" />
+<figcaption aria-hidden="true">CINA 算法使用 4 个 GPU 进行 Ring-Reduce 操作的分解过程</figcaption>
 </figure></li>
 </ul></li>
 <li>延迟公式​
 <ul>
-<li><span class="math inline">$T_{机内RR} = \frac{(n+k-2)K}{kB_{dtd}} +
-(n+k-2)\alpha_{dtd}$</span>（n=GPU数,K=梯度大小n=GPU数,
-K=梯度大小n=GPU数,K=梯度大小）</li>
+<li><span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi>机</mi><mi>内</mi><mi>R</mi><mi>R</mi></mrow></msub><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>k</mi><mo>−</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mi>K</mi></mrow><mrow><mi>k</mi><msub><mi>B</mi><mrow><mi>d</mi><mi>t</mi><mi>d</mi></mrow></msub></mrow></mfrac><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>+</mo><mi>k</mi><mo>−</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><msub><mi>α</mi><mrow><mi>d</mi><mi>t</mi><mi>d</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_{机内RR} = \frac{(n+k-2)K}{kB_{dtd}} + (n+k-2)\alpha_{dtd}</annotation></semantics></math></span>（n=GPU数,K=梯度大小n=GPU数, K=梯度大小n=GPU数,K=梯度大小）</li>
 </ul></li>
 </ul></li>
 <li>机架内聚合策略
@@ -975,8 +641,7 @@ K=梯度大小n=GPU数,K=梯度大小）</li>
 <li>Master Node在接收第一份聚合梯度后立即发送至ToR交换机</li>
 <li>覆盖机内剩余通信时间
 <ul>
-<li><span class="math inline">$T_{重叠} \leq T_{机内RR} -
-\left(n-1)\times( \frac{K}{kB_{htl}} + \alpha_{htl} \right)$</span></li>
+<li><span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi>重</mi><mi>叠</mi></mrow></msub><mo>≤</mo><msub><mi>T</mi><mrow><mi>机</mi><mi>内</mi><mi>R</mi><mi>R</mi></mrow></msub><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mfrac><mi>K</mi><mrow><mi>k</mi><msub><mi>B</mi><mrow><mi>h</mi><mi>t</mi><mi>l</mi></mrow></msub></mrow></mfrac><mo>+</mo><msub><mi>α</mi><mrow><mi>h</mi><mi>t</mi><mi>l</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">T_{重叠} \leq T_{机内RR} - \left(n-1)\times( \frac{K}{kB_{htl}} + \alpha_{htl} \right)</annotation></semantics></math></span></li>
 </ul></li>
 </ul></li>
 </ul></li>
@@ -987,15 +652,15 @@ K=梯度大小n=GPU数,K=梯度大小）</li>
 <li>Leaf交换机按Pod编号串联</li>
 <li>工作流程
 <ol type="1">
-<li><span class="math inline"><em>L</em><em>S</em><sub>0</sub></span>：发送本地聚合结果<span class="math inline"><em>g</em>2<sub><em>t</em></sub><sup>(0)</sup></span>​至<span class="math inline"><em>L</em><em>S</em><sub>1</sub></span></li>
-<li><span class="math inline"><em>L</em><em>S</em><sub>1</sub></span>​：计算<span class="math inline"><em>g</em>3<sub><em>t</em></sub><sup>(1)</sup>​ = <em>g</em>2<sub><em>t</em></sub><sup>(1)</sup>​ + <em>g</em>2<sub><em>t</em></sub><sup>(0)</sup></span>，发送至<span class="math inline"><em>L</em><em>S</em><sub>2</sub></span></li>
-<li><span class="math inline"><em>L</em><em>S</em><sub>2</sub></span>​：计算<span class="math inline"><em>g</em>3<sub><em>t</em></sub><sup>(2)</sup>​ = <em>g</em>2<sub><em>t</em></sub><sup>(2)</sup>​ + <em>g</em>3<sub><em>t</em></sub><sup>(1)</sup></span>，发送至<span class="math inline"><em>L</em><em>S</em><sub>3</sub></span></li>
-<li><span class="math inline"><em>L</em><em>S</em><sub>3</sub></span>​：获得全局聚合结果<span class="math inline"><em>g</em>3<sub><em>t</em></sub>​</span></li>
+<li><span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><msub><mi>S</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">LS_0</annotation></semantics></math></span>：发送本地聚合结果<span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><msubsup><mn>2</mn><mi>t</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup></mrow><annotation encoding="application/x-tex">g2_t^{(0)}</annotation></semantics></math></span>​至<span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><msub><mi>S</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">LS_1</annotation></semantics></math></span></li>
+<li><span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><msub><mi>S</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">LS_1</annotation></semantics></math></span>​：计算<span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><msubsup><mn>3</mn><mi>t</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mi>&#8203;</mi><mo>=</mo><mi>g</mi><msubsup><mn>2</mn><mi>t</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mi>&#8203;</mi><mo>+</mo><mi>g</mi><msubsup><mn>2</mn><mi>t</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup></mrow><annotation encoding="application/x-tex">g3_t^{(1)}&#8203;=g2_t^{(1)}&#8203;+g2_t^{(0)}</annotation></semantics></math></span>，发送至<span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><msub><mi>S</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">LS_2</annotation></semantics></math></span></li>
+<li><span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><msub><mi>S</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">LS_2</annotation></semantics></math></span>​：计算<span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><msubsup><mn>3</mn><mi>t</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mi>&#8203;</mi><mo>=</mo><mi>g</mi><msubsup><mn>2</mn><mi>t</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup><mi>&#8203;</mi><mo>+</mo><mi>g</mi><msubsup><mn>3</mn><mi>t</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msubsup></mrow><annotation encoding="application/x-tex">g3_t^{(2)}&#8203;=g2_t^{(2)}&#8203;+g3_t^{(1)}</annotation></semantics></math></span>，发送至<span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><msub><mi>S</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">LS_3</annotation></semantics></math></span></li>
+<li><span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><msub><mi>S</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">LS_3</annotation></semantics></math></span>​：获得全局聚合结果<span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><msub><mn>3</mn><mi>t</mi></msub><mi>&#8203;</mi></mrow><annotation encoding="application/x-tex">g3_t&#8203;</annotation></semantics></math></span></li>
 </ol></li>
 </ul></li>
 <li>通信重叠优化
 <ul>
-<li><span class="math inline">$T_{CINA}=T_{机内RR}-T_{重叠}+\frac{K}{B_{htl}}+\alpha_{htl}+(L-1)\times(\frac{K}{kB_{lts}})+\frac{K}{kB_{min}}+\alpha_{min}$</span></li>
+<li><span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi>C</mi><mi>I</mi><mi>N</mi><mi>A</mi></mrow></msub><mo>=</mo><msub><mi>T</mi><mrow><mi>机</mi><mi>内</mi><mi>R</mi><mi>R</mi></mrow></msub><mo>−</mo><msub><mi>T</mi><mrow><mi>重</mi><mi>叠</mi></mrow></msub><mo>+</mo><mfrac><mi>K</mi><msub><mi>B</mi><mrow><mi>h</mi><mi>t</mi><mi>l</mi></mrow></msub></mfrac><mo>+</mo><msub><mi>α</mi><mrow><mi>h</mi><mi>t</mi><mi>l</mi></mrow></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>L</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mfrac><mi>K</mi><mrow><mi>k</mi><msub><mi>B</mi><mrow><mi>l</mi><mi>t</mi><mi>s</mi></mrow></msub></mrow></mfrac><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mfrac><mi>K</mi><mrow><mi>k</mi><msub><mi>B</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub></mrow></mfrac><mo>+</mo><msub><mi>α</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_{CINA}=T_{机内RR}-T_{重叠}+\frac{K}{B_{htl}}+\alpha_{htl}+(L-1)\times(\frac{K}{kB_{lts}})+\frac{K}{kB_{min}}+\alpha_{min}</annotation></semantics></math></span></li>
 </ul></li>
 </ul></li>
 </ul></li>
@@ -1005,27 +670,24 @@ K=梯度大小n=GPU数,K=梯度大小）</li>
 <ul>
 <li>Ring-AllReduce
 <ul>
-<li><span class="math inline">$T_{Ring}=2(N-1)\times(\frac{K}{NB_{min}}+\alpha_{min})$</span></li>
+<li><span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi>R</mi><mi>i</mi><mi>n</mi><mi>g</mi></mrow></msub><mo>=</mo><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mfrac><mi>K</mi><mrow><mi>N</mi><msub><mi>B</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub></mrow></mfrac><mo>+</mo><msub><mi>α</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">T_{Ring}=2(N-1)\times(\frac{K}{NB_{min}}+\alpha_{min})</annotation></semantics></math></span></li>
 </ul></li>
 <li>PS-Worker
 <ul>
-<li><span class="math inline">$T_{PS}=(k+1)\times(\frac{K}{kB_{min}})+2\alpha_{min}$</span></li>
+<li><span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi>P</mi><mi>S</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mfrac><mi>K</mi><mrow><mi>k</mi><msub><mi>B</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub></mrow></mfrac><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>2</mn><msub><mi>α</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_{PS}=(k+1)\times(\frac{K}{kB_{min}})+2\alpha_{min}</annotation></semantics></math></span></li>
 </ul></li>
 <li>HINA
 <ul>
-<li><span class="math inline">$T_{HINA}=T_{机内RR}-T_{重叠}+\frac{K}{B_{htl}}+\alpha_{htl}+2\times(\frac{K}{kB_{lts}}+\alpha_{lts})+\frac{K}{kB_{min}}+\alpha_{min}$</span></li>
+<li><span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi>H</mi><mi>I</mi><mi>N</mi><mi>A</mi></mrow></msub><mo>=</mo><msub><mi>T</mi><mrow><mi>机</mi><mi>内</mi><mi>R</mi><mi>R</mi></mrow></msub><mo>−</mo><msub><mi>T</mi><mrow><mi>重</mi><mi>叠</mi></mrow></msub><mo>+</mo><mfrac><mi>K</mi><msub><mi>B</mi><mrow><mi>h</mi><mi>t</mi><mi>l</mi></mrow></msub></mfrac><mo>+</mo><msub><mi>α</mi><mrow><mi>h</mi><mi>t</mi><mi>l</mi></mrow></msub><mo>+</mo><mn>2</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mfrac><mi>K</mi><mrow><mi>k</mi><msub><mi>B</mi><mrow><mi>l</mi><mi>t</mi><mi>s</mi></mrow></msub></mrow></mfrac><mo>+</mo><msub><mi>α</mi><mrow><mi>l</mi><mi>t</mi><mi>s</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mfrac><mi>K</mi><mrow><mi>k</mi><msub><mi>B</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub></mrow></mfrac><mo>+</mo><msub><mi>α</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_{HINA}=T_{机内RR}-T_{重叠}+\frac{K}{B_{htl}}+\alpha_{htl}+2\times(\frac{K}{kB_{lts}}+\alpha_{lts})+\frac{K}{kB_{min}}+\alpha_{min}</annotation></semantics></math></span></li>
 </ul></li>
 <li>MTINA
 <ul>
-<li><span class="math inline">$T_{MTINA}=(k+1)\times(S+1)\times(\frac{K}{kSB_{min}})+(S+1)\times\alpha_{min}$</span></li>
+<li><span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mrow><mi>M</mi><mi>T</mi><mi>I</mi><mi>N</mi><mi>A</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mfrac><mi>K</mi><mrow><mi>k</mi><mi>S</mi><msub><mi>B</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub></mrow></mfrac><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo>+</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><msub><mi>α</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">T_{MTINA}=(k+1)\times(S+1)\times(\frac{K}{kSB_{min}})+(S+1)\times\alpha_{min}</annotation></semantics></math></span></li>
 </ul></li>
 <li>优势对比
 <ul>
-<li>CINA
-只在服务器与上层交换机间存在多对一通信的压力，并不会一层一层的积累通信压力</li>
-<li>CINA 不需要像 HINA 和 MTINA 中将 Leaf 层和 Spine
-层的交换机替换为可编程交换机，本设计只需要更换 Leaf
-层的交换机，降低了部署难度和成本</li>
+<li>CINA 只在服务器与上层交换机间存在多对一通信的压力，并不会一层一层的积累通信压力</li>
+<li>CINA 不需要像 HINA 和 MTINA 中将 Leaf 层和 Spine 层的交换机替换为可编程交换机，本设计只需要更换 Leaf 层的交换机，降低了部署难度和成本</li>
 <li>三层网络最大支持节点数：​CINA 14,338 &gt; HINA 3,600</li>
 <li>相同的节点规模下， CINA 的部署成本也比 HINA 和 MTINA 更有优势</li>
 </ul></li>
@@ -1042,7 +704,7 @@ K=梯度大小n=GPU数,K=梯度大小）</li>
 <li>关键参数配置
 <ul>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/18.png" srcset="/img/loading.gif" lazyload alt="仿真参数配置">
+<img src="18.png" alt="仿真参数配置" />
 <figcaption aria-hidden="true">仿真参数配置</figcaption>
 </figure></li>
 </ul></li>
@@ -1051,7 +713,7 @@ K=梯度大小n=GPU数,K=梯度大小）</li>
 <li>PyTorch Profiler + 自定义Hook</li>
 </ul></li>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/19.png" srcset="/img/loading.gif" lazyload alt="仿真平台搭建流程">
+<img src="19.png" alt="仿真平台搭建流程" />
 <figcaption aria-hidden="true">仿真平台搭建流程</figcaption>
 </figure></li>
 </ul></li>
@@ -1060,33 +722,29 @@ K=梯度大小n=GPU数,K=梯度大小）</li>
 <li>训练时间对比
 <ul>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/14.png" srcset="/img/loading.gif" lazyload alt="VGG19 和 ResNet50 的训练时间对比">
-<figcaption aria-hidden="true">VGG19 和 ResNet50
-的训练时间对比</figcaption>
+<img src="14.png" alt="VGG19 和 ResNet50 的训练时间对比" />
+<figcaption aria-hidden="true">VGG19 和 ResNet50 的训练时间对比</figcaption>
 </figure></li>
 </ul></li>
 <li>吞吐量对比
 <ul>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/15.png" srcset="/img/loading.gif" lazyload alt="VGG19 和 ResNet50 的训练吞吐量对比">
-<figcaption aria-hidden="true">VGG19 和 ResNet50
-的训练吞吐量对比</figcaption>
+<img src="15.png" alt="VGG19 和 ResNet50 的训练吞吐量对比" />
+<figcaption aria-hidden="true">VGG19 和 ResNet50 的训练吞吐量对比</figcaption>
 </figure></li>
 </ul></li>
 <li>拓展效率对比
 <ul>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/16.png" srcset="/img/loading.gif" lazyload alt="VGG19 和 ResNet50 的训练拓展效率对比">
-<figcaption aria-hidden="true">VGG19 和 ResNet50
-的训练拓展效率对比</figcaption>
+<img src="16.png" alt="VGG19 和 ResNet50 的训练拓展效率对比" />
+<figcaption aria-hidden="true">VGG19 和 ResNet50 的训练拓展效率对比</figcaption>
 </figure></li>
 </ul></li>
 <li>加速比对比
 <ul>
 <li><figure>
-<img src="/2025/07/05/%E5%9F%BA%E4%BA%8E%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%8A%A0%E9%80%9F%E7%AD%96%E7%95%A5%E7%A0%94%E7%A9%B6/17.png" srcset="/img/loading.gif" lazyload alt="VGG19 和 ResNet50 的训练加速比对比">
-<figcaption aria-hidden="true">VGG19 和 ResNet50
-的训练加速比对比</figcaption>
+<img src="17.png" alt="VGG19 和 ResNet50 的训练加速比对比" />
+<figcaption aria-hidden="true">VGG19 和 ResNet50 的训练加速比对比</figcaption>
 </figure></li>
 </ul></li>
 </ul></li>
@@ -1138,486 +796,10 @@ K=梯度大小n=GPU数,K=梯度大小）</li>
 <li>对于其他的可编程网络设备研究其网内聚合的分布式机器学习加速策略</li>
 </ul></li>
 </ul>
+</article>
+<div class="pagination"><a href="/2025/07/16/ATP%EF%BC%9A%E5%A4%9A%E7%A7%9F%E6%88%B7%E5%AD%A6%E4%B9%A0%E4%B8%AD%E7%9A%84%E7%BD%91%E7%BB%9C%E5%86%85%E8%81%9A%E5%90%88/">← ATP：多租户学习中的网络内聚合</a><a href="/2025/06/29/%E5%9F%BA%E4%BA%8E%E5%9C%A8%E7%BD%91%E8%AE%A1%E7%AE%97%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F%E5%8A%A0%E9%80%9F%E6%96%B9%E6%B3%95/">基于在网计算的分布式系统加速方法 →</a></div>
 
-                
-              </div>
-            
-            <hr/>
-            <div>
-              <div class="post-metas my-3">
-  
-    <div class="post-meta mr-3 d-flex align-items-center">
-      <i class="iconfont icon-category"></i>
-      
+</main>
+<footer><span>© 2026 Mingkang Lu</span><a target="_blank" rel="noopener" href="https://github.com/wsdbybyd/wsdbybyd.github.io/tree/source">Source</a><a href="#top">Back to top ↑</a></footer>
+</body></html>
 
-<span class="category-chains">
-  
-  
-    
-      <span class="category-chain">
-        
-  <a href="/categories/%E5%9C%A8%E7%BD%91%E8%AE%A1%E7%AE%97/" class="category-chain-item">在网计算</a>
-  
-  
-
-      </span>
-    
-  
-</span>
-
-    </div>
-  
-  
-    <div class="post-meta">
-      <i class="iconfont icon-tags"></i>
-      
-        <a href="/tags/%E5%8E%9F%E5%88%9B/" class="print-no-link">#原创</a>
-      
-        <a href="/tags/%E5%9C%A8%E7%BD%91%E8%AE%A1%E7%AE%97/" class="print-no-link">#在网计算</a>
-      
-        <a href="/tags/2025/" class="print-no-link">#2025</a>
-      
-        <a href="/tags/%E7%BD%91%E5%86%85%E8%81%9A%E5%90%88/" class="print-no-link">#网内聚合</a>
-      
-    </div>
-  
-</div>
-
-
-              
-  
-
-  <div class="license-box my-3">
-    <div class="license-title">
-      <div>基于网内聚合的分布式机器学习加速策略研究</div>
-      <div>http://example.com/2025/07/05/基于网内聚合的分布式机器学习加速策略研究/</div>
-    </div>
-    <div class="license-meta">
-      
-        <div class="license-meta-item">
-          <div>作者</div>
-          <div>Wsdbybyd</div>
-        </div>
-      
-      
-        <div class="license-meta-item license-meta-date">
-          <div>发布于</div>
-          <div>2025年7月5日</div>
-        </div>
-      
-      
-      
-        <div class="license-meta-item">
-          <div>许可协议</div>
-          <div>
-            
-              
-              
-                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
-                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
-                    <i class="iconfont icon-cc-by"></i>
-                  </span>
-                </a>
-              
-            
-          </div>
-        </div>
-      
-    </div>
-    <div class="license-icon iconfont"></div>
-  </div>
-
-
-
-              
-                <div class="post-prevnext my-3">
-                  <article class="post-prev col-6">
-                    
-                    
-                      <a href="/2025/07/16/ATP%EF%BC%9A%E5%A4%9A%E7%A7%9F%E6%88%B7%E5%AD%A6%E4%B9%A0%E4%B8%AD%E7%9A%84%E7%BD%91%E7%BB%9C%E5%86%85%E8%81%9A%E5%90%88/" title="ATP：多租户学习中的网络内聚合">
-                        <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">ATP：多租户学习中的网络内聚合</span>
-                        <span class="visible-mobile">上一篇</span>
-                      </a>
-                    
-                  </article>
-                  <article class="post-next col-6">
-                    
-                    
-                      <a href="/2025/06/29/%E5%9F%BA%E4%BA%8E%E5%9C%A8%E7%BD%91%E8%AE%A1%E7%AE%97%E7%9A%84%E5%88%86%E5%B8%83%E5%BC%8F%E7%B3%BB%E7%BB%9F%E5%8A%A0%E9%80%9F%E6%96%B9%E6%B3%95/" title="基于在网计算的分布式系统加速方法">
-                        <span class="hidden-mobile">基于在网计算的分布式系统加速方法</span>
-                        <span class="visible-mobile">下一篇</span>
-                        <i class="iconfont icon-arrowright"></i>
-                      </a>
-                    
-                  </article>
-                </div>
-              
-            </div>
-
-            
-  
-  
-    <article id="comments" lazyload>
-      
-  <div id="valine"></div>
-  <script type="text/javascript">
-    Fluid.utils.loadComments('#valine', function() {
-      Fluid.utils.createScript('https://lib.baomitu.com/valine/1.5.1/Valine.min.js', function() {
-        var options = Object.assign(
-          {"appId":"52Z5Ks9jpkkA8Nk9gIMDFgGD-gzGzoHsz","appKey":"CsGFqxm0pVH3GDRIHhk6l63y","path":"window.location.pathname","placeholder":null,"avatar":"retro","meta":["nick","mail","link"],"requiredFields":[],"pageSize":10,"lang":"zh-CN","highlight":false,"recordIP":false,"serverURLs":"","emojiCDN":null,"emojiMaps":null,"enableQQ":false},
-          {
-            el: "#valine",
-            path: window.location.pathname
-          }
-        )
-        new Valine(options);
-        Fluid.utils.waitElementVisible('#valine .vcontent', () => {
-          var imgSelector = '#valine .vcontent img:not(.vemoji)';
-          Fluid.plugins.imageCaption(imgSelector);
-          Fluid.plugins.fancyBox(imgSelector);
-        })
-      });
-    });
-  </script>
-  <noscript>Please enable JavaScript to view the comments</noscript>
-
-
-    </article>
-  
-
-
-          </article>
-        </div>
-      </div>
-    </div>
-
-    <div class="side-col d-none d-lg-block col-lg-2">
-      
-  <aside class="sidebar" style="margin-left: -1rem">
-    <div id="toc">
-  <p class="toc-header">
-    <i class="iconfont icon-list"></i>
-    <span>目录</span>
-  </p>
-  <div class="toc-body" id="toc-body"></div>
-</div>
-
-
-
-  </aside>
-
-
-    </div>
-  </div>
-</div>
-
-
-
-
-
-  
-
-
-
-  
-
-
-
-  
-
-
-
-  
-
-
-
-  
-
-
-  
-  
-
-
-
-
-
-
-
-
-
-    
-
-    
-      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
-        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
-      </a>
-    
-
-    
-      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
-     aria-hidden="true">
-  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header text-center">
-        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
-        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body mx-3">
-        <div class="md-form mb-5">
-          <input type="text" id="local-search-input" class="form-control validate">
-          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
-        </div>
-        <div class="list-group" id="local-search-result"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-    
-
-    
-  </main>
-
-  <footer>
-    <div class="footer-inner">
-  
-    <div class="footer-content">
-       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
-    </div>
-  
-  
-    <div class="statistics">
-  
-  
-
-  
-    
-      <span id="leancloud-site-pv-container" style="display: none">
-        总访问量 
-        <span id="leancloud-site-pv"></span>
-         次
-      </span>
-    
-    
-      <span id="leancloud-site-uv-container" style="display: none">
-        总访客数 
-        <span id="leancloud-site-uv"></span>
-         人
-      </span>
-    
-    
-
-  
-
-</div>
-
-  
-  
-</div>
-
-  </footer>
-
-  <!-- Scripts -->
-  
-  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
-  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
-
-  <script>
-    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
-    NProgress.start()
-    window.addEventListener('load', function() {
-      NProgress.done();
-    })
-  </script>
-
-
-<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
-<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
-<script  src="/js/events.js" ></script>
-<script  src="/js/plugins.js" ></script>
-
-
-  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
-  <script>
-    (function (window, document) {
-      var typing = Fluid.plugins.typing;
-      var subtitle = document.getElementById('subtitle');
-      if (!subtitle || !typing) {
-        return;
-      }
-      var text = subtitle.getAttribute('data-typed-text');
-      
-        typing(text);
-      
-    })(window, document);
-  </script>
-
-
-
-
-  
-    <script  src="/js/img-lazyload.js" ></script>
-  
-
-
-
-
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
-    var toc = jQuery('#toc');
-    if (toc.length === 0 || !window.tocbot) { return; }
-    var boardCtn = jQuery('#board-ctn');
-    var boardTop = boardCtn.offset().top;
-
-    window.tocbot.init(Object.assign({
-      tocSelector     : '#toc-body',
-      contentSelector : '.markdown-body',
-      linkClass       : 'tocbot-link',
-      activeLinkClass : 'tocbot-active-link',
-      listClass       : 'tocbot-list',
-      isCollapsedClass: 'tocbot-is-collapsed',
-      collapsibleClass: 'tocbot-is-collapsible',
-      scrollSmooth    : true,
-      includeTitleTags: true,
-      headingsOffset  : -boardTop,
-    }, CONFIG.toc));
-    if (toc.find('.toc-list-item').length > 0) {
-      toc.css('visibility', 'visible');
-    }
-
-    Fluid.events.registerRefreshCallback(function() {
-      if ('tocbot' in window) {
-        tocbot.refresh();
-        var toc = jQuery('#toc');
-        if (toc.length === 0 || !tocbot) {
-          return;
-        }
-        if (toc.find('.toc-list-item').length > 0) {
-          toc.css('visibility', 'visible');
-        }
-      }
-    });
-  });
-</script>
-
-
-  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
-
-  <script>Fluid.plugins.codeWidget();</script>
-
-
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
-    window.anchors.options = {
-      placement: CONFIG.anchorjs.placement,
-      visible  : CONFIG.anchorjs.visible
-    };
-    if (CONFIG.anchorjs.icon) {
-      window.anchors.options.icon = CONFIG.anchorjs.icon;
-    }
-    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
-    var res = [];
-    for (var item of el) {
-      res.push('.markdown-body > ' + item.trim());
-    }
-    if (CONFIG.anchorjs.placement === 'left') {
-      window.anchors.options.class = 'anchorjs-link-left';
-    }
-    window.anchors.add(res.join(', '));
-
-    Fluid.events.registerRefreshCallback(function() {
-      if ('anchors' in window) {
-        anchors.removeAll();
-        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
-        var res = [];
-        for (var item of el) {
-          res.push('.markdown-body > ' + item.trim());
-        }
-        if (CONFIG.anchorjs.placement === 'left') {
-          anchors.options.class = 'anchorjs-link-left';
-        }
-        anchors.add(res.join(', '));
-      }
-    });
-  });
-</script>
-
-
-  
-<script>
-  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
-    Fluid.plugins.fancyBox();
-  });
-</script>
-
-
-  <script>Fluid.plugins.imageCaption();</script>
-
-  
-      <script>
-        if (!window.MathJax) {
-          window.MathJax = {
-            tex    : {
-              inlineMath: { '[+]': [['$', '$']] }
-            },
-            loader : {
-              load: ['ui/lazy']
-            },
-            options: {
-              renderActions: {
-                insertedScript: [200, () => {
-                  document.querySelectorAll('mjx-container').forEach(node => {
-                    let target = node.parentNode;
-                    if (target.nodeName.toLowerCase() === 'li') {
-                      target.parentNode.classList.add('has-jax');
-                    }
-                  });
-                }, '', false]
-              }
-            }
-          };
-        } else {
-          MathJax.startup.document.state(0);
-          MathJax.texReset();
-          MathJax.typeset();
-          MathJax.typesetPromise();
-        }
-
-        Fluid.events.registerRefreshCallback(function() {
-          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
-            MathJax.startup.document.state(0);
-            MathJax.texReset();
-            MathJax.typeset();
-            MathJax.typesetPromise();
-          }
-        });
-      </script>
-    
-
-  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
-
-  <script defer src="/js/leancloud.js" ></script>
-
-  <script  src="/js/local-search.js" ></script>
-
-
-
-
-
-<!-- 主题的启动项，将它保持在最底部 -->
-<!-- the boot of the theme, keep it at the bottom -->
-<script  src="/js/boot.js" ></script>
-
-
-  
-
-  <noscript>
-    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
-  </noscript>
-</body>
-</html>
