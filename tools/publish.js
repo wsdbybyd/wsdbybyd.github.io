@@ -15,7 +15,9 @@ git('pull','--ff-only','origin','main');
 if (git('rev-parse','HEAD') !== git('rev-parse','origin/main'))
   throw new Error('Unpublished commits in .publish. Review before pushing.');
 const existing = git('ls-files','-z').split('\0').filter(Boolean);
-const obsolete = existing.filter(file=> !fs.existsSync('public/'+file));
+// Retain historical Fluid assets and search indexes so existing public URLs continue to resolve.
+const historical = /^(css\/|js\/|img\/|(?:xml\/)?local-search\.xml$)/;
+const obsolete = existing.filter(file=> !historical.test(file) && !fs.existsSync('public/'+file));
 if (obsolete.length)
   throw new Error('Review files missing from this build before removing them in .publish: '+obsolete.join(', '));
 fs.cpSync('public','.publish',{recursive:true});
@@ -25,3 +27,4 @@ if (git('status','--porcelain')) {
   git('push','origin','main');
 }
 console.log('Published main at '+git('rev-parse','--short','HEAD'));
+
